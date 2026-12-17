@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>F1XXB MANAGER</title>
+<style>
+:root{--bg:#090909;--panel:#151515;--gold:#d7ad45;--gold2:#f4d783;--muted:#aaa;--line:#3a3020}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#242016 0,#090909 48%);color:#f5f1e7;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{padding:28px 18px 20px;text-align:center;border-bottom:1px solid var(--line)}
+.logo{font-weight:900;letter-spacing:2px;color:var(--gold2);font-size:clamp(27px,7vw,42px);text-shadow:0 0 18px #b8893444}
+header p{color:var(--muted);margin:7px 0 0}
+.wrap{max-width:850px;margin:auto;padding:16px}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:16px 0}
+button,.tab{border:1px solid var(--line);background:#17150f;color:var(--gold2);padding:12px;border-radius:12px;font-weight:750;cursor:pointer}
+button.active,.primary{background:linear-gradient(135deg,#f2d27c,#b9892d);color:#171107;border:0}
+.panel{display:none;background:linear-gradient(145deg,#191919,#101010);border:1px solid var(--line);border-radius:17px;padding:17px;margin:12px 0}
+.panel.active{display:block}.panel h2{margin:0 0 14px;color:var(--gold2);font-size:20px}
+label{display:block;color:#d7cba9;margin:12px 0 6px}
+input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #51452d;background:#0b0b0b;color:#fff;font:inherit}
+textarea{min-height:135px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.output{white-space:pre-wrap;background:#080808;border:1px dashed #80652c;padding:14px;border-radius:12px;margin-top:14px;line-height:1.8}
+.small{color:var(--muted);font-size:13px;line-height:1.7}
+.listitem{padding:12px;border:1px solid #3b3324;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+footer{text-align:center;color:#8c826c;padding:22px;font-size:12px}
+@media(max-width:520px){.row{grid-template-columns:1fr}nav{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="logo">F1XXB MANAGER</div><p>إدارة البطولات بأسلوب ملكي 🏆</p></header>
+<main class="wrap">
+<nav>
+<button class="tab active" data-tab="captions">مولّد الكليشات</button>
+<button class="tab" data-tab="draw">السحب العشوائي</button>
+<button class="tab" data-tab="saved">القوالب المحفوظة</button>
+<button class="tab" data-tab="stickers">ترتيب الستكرات</button>
+</nav>
+
+<section id="captions" class="panel active">
+<h2>⚔️ مولّد كليشة البطولة</h2>
+<div class="row">
+<div><label>اسم البطولة</label><input id="event" value="OFFICIAL TEAM BATTLE"></div>
+<div><label>عدد الفرق</label><select id="count"><option>4</option><option>8</option><option>2</option></select></div>
+</div>
+<label>أسماء الفرق / المشاركين (كل اسم بسطر)</label>
+<textarea id="teams" placeholder="ZGL&#10;LM&#10;ARS&#10;ZNJ"></textarea>
+<div class="actions"><button class="primary" onclick="makeCaption()">إنشاء الكليشة</button><button onclick="copyText('captionOut')">نسخ</button><button onclick="saveCaption()">حفظ القالب</button></div>
+<div id="captionOut" class="output">راح تظهر الكليشة هنا...</div>
+<p class="small">تقدر تعدّل النص بعد إنشائه وتنسخه إلى تلگرام.</p>
+</section>
+
+<section id="draw" class="panel">
+<h2>🎲 السحب العشوائي</h2>
+<label>أسماء الفرق / اللاعبين (كل اسم بسطر)</label>
+<textarea id="drawNames" placeholder="ZGL&#10;LM&#10;ARS&#10;ZNJ"></textarea>
+<div class="actions"><button class="primary" onclick="drawPairs()">اسحب المواجهات</button><button onclick="copyText('drawOut')">نسخ النتائج</button></div>
+<div id="drawOut" class="output">نتائج القرعة تظهر هنا...</div>
+</section>
+
+<section id="saved" class="panel">
+<h2>📌 القوالب المحفوظة</h2>
+<div id="savedList" class="small">ماكو قوالب محفوظة حالياً.</div>
+</section>
+
+<section id="stickers" class="panel">
+<h2>💎 قائمة تقييم الستكرات</h2>
+<label>اسم حزمة الستكرات أو رابطها</label><input id="packName" placeholder="اسم الحزمة أو رابطها">
+<label>تقييم الجمال من 1 إلى 10</label><input id="packRate" type="number" min="1" max="10" value="8">
+<label>ملاحظات (اختياري)</label><input id="packNote" placeholder="فخمة، نادرة، مناسبة للبطولات...">
+<div class="actions"><button class="primary" onclick="addPack()">إضافة للتقييم</button><button onclick="copyPacks()">نسخ القائمة</button></div>
+<div id="packList"></div>
+<p class="small">ملاحظة: هذه القائمة يدوية؛ الموقع لا يستطيع قراءة مشتريات أو ستكرات حساب تلگرام تلقائياً. تقدر تضيف الحزم وتقيمها بنفسك.</p>
+</section>
+</main>
+<footer>ORGANIZER : @K1XX1　 |　 SUPERVISOR : @IQeoI</footer>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='saved')renderSaved();if(b.dataset.tab==='stickers')renderPacks()}));
+function namesFrom(id){return $(id).value.split(/\n|,/).map(x=>x.trim()).filter(Boolean)}
+function makeCaption(){let names=namesFrom('teams'), title=$('event').value.trim()||'OFFICIAL TOURNAMENT';let n=Number($('count').value);let lines=names.map(x=>`( ${x} )`).join('\n');$('captionOut').textContent=`⚔️🏆 ${title} 🏆⚔️\n\n╔══════════════════════════════╗\n　　 🔥 انطلاق المنافسة الرسمية 🔥\n╚══════════════════════════════╝\n\n📢 بدأت المواجهات، واشتعل التحدي!\n⚔️ ${n===4?'أربعة فرق تتنافس على القمة.':`المشاركون يتنافسون على الوصول للقمة.`}\n🏆 الفوز هدف الجميع والصدارة للأقوى.\n💥 حان وقت الحسم وإثبات الجدارة!\n\n━━━━━━━━━━━━━━━━━━━━\n${lines||'( أضف أسماء المشاركين )'}\n━━━━━━━━━━━━━━━━━━━━\n\n🔥 𝐋𝐄𝐓 𝐓𝐇𝐄 𝐁𝐀𝐓𝐓𝐋𝐄 𝐁𝐄𝐆𝐈𝐍 🔥\n\nORGANIZER : @K1XX1\nSUPERVISOR : @IQeoI`}
+function drawPairs(){let a=namesFrom('drawNames');if(a.length<2){$('drawOut').textContent='أضف اسمين على الأقل.';return}for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}let out=[];for(let i=0;i<a.length;i+=2)out.push(i+1<a.length?`⚔️ ${a[i]}  VS  ${a[i+1]}`:`⏳ ${a[i]} — استراحة / تأهل تلقائي`);$('drawOut').textContent='🏆 نتائج القرعة\n\n'+out.join('\n\n')}
+function copyText(id){let t=$(id).textContent;navigator.clipboard?.writeText(t).then(()=>alert('تم النسخ')).catch(()=>alert('حدد النص وانسخه يدوياً'))}
+function saveCaption(){let a=JSON.parse(localStorage.getItem('f1caps')||'[]');let t=$('captionOut').textContent;if(!t||t==='راح تظهر الكليشة هنا...')return;a.unshift(t);localStorage.setItem('f1caps',JSON.stringify(a));alert('انحفظ القالب')}
+function renderSaved(){let a=JSON.parse(localStorage.getItem('f1caps')||'[]');$('savedList').innerHTML='';if(!a.length){$('savedList').textContent='ماكو قوالب محفوظة حالياً.';return}a.forEach((t,i)=>{let d=document.createElement('div');d.className='listitem';let s=document.createElement('span');s.textContent=t.slice(0,55)+'…';let b=document.createElement('button');b.textContent='نسخ';b.onclick=()=>navigator.clipboard.writeText(t).then(()=>alert('تم النسخ'));d.append(s,b);$('savedList').append(d)})}
+function addPack(){let n=$('packName').value.trim(),r=Number($('packRate').value);if(!n||r<1||r>10){alert('اكتب اسم الحزمة وتقييم من 1 إلى 10');return}let a=JSON.parse(localStorage.getItem('f1packs')||'[]');a.push({n,r,note:$('packNote').value});a.sort((x,y)=>y.r-x.r);localStorage.setItem('f1packs',JSON.stringify(a));$('packName').value='';$('packNote').value='';renderPacks()}
+function renderPacks(){let a=JSON.parse(localStorage.getItem('f1packs')||'[]');$('packList').innerHTML='';a.forEach((p,i)=>{let d=document.createElement('div');d.className='listitem';let s=document.createElement('span');s.textContent=`${i+1}. ${p.n} — ${p.r}/10 ${p.note?'• '+p.note:''}`;let b=document.createElement('button');b.textContent='حذف';b.onclick=()=>{a.splice(i,1);localStorage.setItem('f1packs',JSON.stringify(a));renderPacks()};d.append(s,b);$('packList').append(d)})}
+function copyPacks(){let a=JSON.parse(localStorage.getItem('f1packs')||'[]');let t=a.map((p,i)=>`${i+1}. ${p.n} — ${p.r}/10`).join('\n');navigator.clipboard?.writeText(t).then(()=>alert('تم النسخ')).catch(()=>alert(t||'القائمة فارغة'))}
+</script>
+</body></html>
